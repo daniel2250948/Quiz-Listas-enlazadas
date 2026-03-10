@@ -1,89 +1,165 @@
+class NodoHuesped:
 
-HTOTAL = 5 # Total de habitaciones
-habitaciones = {1, 2, 3, 4, 5} # Habitaciones disponibles
+    def __init__(self, cedula, nombre, habitacion):
+        self.cedula = cedula
+        self.nombre = nombre
+        self.habitacion = habitacion
+        self.next = None
 
-registro_llegadas = [] #orden de llegada
+class Hotel:
 
-def asignar_habitacion():
-    nombre = input("Nombre del cliente: ")
-    cedula = input("Número de cédula: ")
-    habitacion = int(input("Número de habitación: "))
+    def __init__(self):
 
-    if habitacion not in habitaciones:
-        print("Habitación no existe.")
-        return
+        self.head = None
 
-    if habitaciones[habitacion] is not None:
-        print("Habitación ocupada.")
-        return
+        self.habitaciones = list(range(101,121))
 
-    datos = {
-        "nombre": nombre,
-        "cedula": cedula,
-        "habitacion": habitacion
-    }
+    def registrar(self, cedula, nombre):
 
-    habitaciones[habitacion] = datos
-    registro_llegadas.append(datos)
-
-    print("Habitación asignada correctamente.")
-
-
-def check_out():
-    habitacion = int(input("Número de habitación a liberar: "))
-
-    if habitacion not in habitaciones:
-        print("Habitación no existe.")
-        return
-
-    if habitaciones[habitacion] is None:
-        print("La habitación ya está libre.")
-        return
-
-    datos = habitaciones[habitacion]
-    habitaciones[habitacion] = None
-
-
-    registro_llegadas.remove(datos)
-
-    print("Check-out realizado correctamente.")
-
-
-def consultar_por_cedula():
-    cedula = input("Ingrese cédula: ")
-    for datos in registro_llegadas:
-        if datos["cedula"] == cedula:
-            print(datos)
+        if len(self.habitaciones) == 0:
+            print("No hay habitaciones disponibles")
             return
-    print("No se encontró huésped.")
+
+        habitacion = self.habitaciones.pop(0)
+
+        nuevo = NodoHuesped(cedula, nombre, habitacion)
+
+        if self.head is None:
+            self.head = nuevo
+            return
+
+        nodo_actual = self.head
+
+        while nodo_actual.next:
+            nodo_actual = nodo_actual.next
+
+        nodo_actual.next = nuevo
+
+        print("Huésped registrado:", nombre, "Habitación:", habitacion)
 
 
-while True:
-    print("\n--- SISTEMA HOTEL ---")
-    print("1. Asignar habitación")
-    print("2. Check-out")
-    print("3. Consultar por cédula")
-    print("4. Listar huéspedes (orden llegada)")
-    print("5. Habitaciones disponibles")
-    print("6. Habitaciones ocupadas")
-    print("7. Salir")
+    def salida(self, cedula):
 
-    opcion = input("Seleccione opción: ")
+        nodo_actual = self.head
+        nodo_prev = None
 
-    if opcion == "1":
-        asignar_habitacion()
-    elif opcion == "2":
-        check_out()
-    elif opcion == "3":
-        consultar_por_cedula()
-    elif opcion == "4":
-        print("..")
-    elif opcion == "5":
-        print("..")
-    elif opcion == "6":
-        print("..")
-    elif opcion == "7":
-        print("Saliendo del sistema...")
-        break
-    else:
-        print("Opción inválida.") 
+        while nodo_actual:
+
+            if nodo_actual.cedula == cedula:
+
+                self.habitaciones.append(nodo_actual.habitacion)
+
+                if nodo_prev is None:
+                    self.head = nodo_actual.next
+                else:
+                    nodo_prev.next = nodo_actual.next
+
+                print("Huésped retirado:", nodo_actual.nombre)
+                return
+
+            nodo_prev = nodo_actual
+            nodo_actual = nodo_actual.next
+
+        print("Huésped no encontrado")
+
+    def buscar_huesped(self, cedula):
+
+        nodo_actual = self.head
+
+        while nodo_actual:
+
+            if nodo_actual.cedula == cedula:
+                print("Cedula:", nodo_actual.cedula)
+                print("Nombre:", nodo_actual.nombre)
+                print("Habitación:", nodo_actual.habitacion)
+                return True
+
+            nodo_actual = nodo_actual.next
+
+        print("Huésped no encontrado")
+        return False
+
+    def lista_llegada(self):
+
+        nodo_actual = self.head
+
+        if nodo_actual is None:
+            print("No hay huéspedes registrados")
+            return
+
+        print("Lista de huéspedes por orden de llegada")
+
+        while nodo_actual:
+
+            print(
+                nodo_actual.cedula,
+                nodo_actual.nombre,
+                nodo_actual.habitacion
+            )
+
+            nodo_actual = nodo_actual.next
+
+
+    def lista_por_cedula(self):
+
+        lista = []
+
+        nodo_actual = self.head
+
+        while nodo_actual:
+            lista.append((nodo_actual.cedula, nodo_actual.nombre, nodo_actual.habitacion))
+            nodo_actual = nodo_actual.next
+
+        lista.sort()
+
+        print("Lista de huéspedes por cédula")
+
+        for x in lista:
+            print(x)
+
+
+    def habitaciones_disponibles(self):
+
+        print("Habitaciones disponibles:")
+
+        for h in self.habitaciones:
+            print(h)
+
+
+    def habitaciones_ocupadas(self):
+
+        nodo_actual = self.head
+
+        print("Habitaciones ocupadas:")
+
+        while nodo_actual:
+            print(nodo_actual.habitacion)
+            nodo_actual = nodo_actual.next
+
+hotel = Hotel()
+
+hotel.registrar(123, "Ana")
+hotel.registrar(456, "Luis")
+hotel.registrar(789, "Pedro")
+
+print()
+
+print(hotel.lista_llegada())
+
+hotel.buscar_huesped(456)
+
+print()
+
+hotel.habitaciones_ocupadas()
+
+print()
+
+hotel.habitaciones_disponibles()
+
+print()
+
+hotel.salida(456)
+
+print()
+
+hotel.lista_llegada()
