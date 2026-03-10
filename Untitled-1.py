@@ -138,28 +138,63 @@ class Hotel:
 
 hotel = Hotel()
 
-hotel.registrar(123, "Ana")
-hotel.registrar(456, "Luis")
-hotel.registrar(789, "Pedro")
+while True:
 
-print()
+    print("\nMENU HOTEL")
+    print("1 Registrar huesped")
+    print("2 Salida huesped")
+    print("3 Buscar huesped")
+    print("4 Lista de huespedes")
+    print("5 Habitaciones disponibles")
+    print("6 Habitaciones ocupadas")
+    print("7 Salir")
 
-print(hotel.lista_llegada())
+    opcion = input("Seleccione una opcion: ")
 
-hotel.buscar_huesped(456)
+    match opcion:
 
-print()
+        case "1":
 
-hotel.habitaciones_ocupadas()
+            cedula = int(input("Cedula: "))
+            nombre = input("Nombre: ")
 
-print()
+            hotel.registrar(cedula, nombre)
 
-hotel.habitaciones_disponibles()
 
-print()
+        case "2":
 
-hotel.salida(456)
+            cedula = int(input("Cedula del huesped: "))
+            hotel.salida(cedula)
 
-print()
 
-hotel.lista_llegada()
+        case "3":
+
+            cedula = int(input("Cedula: "))
+            hotel.buscar(cedula)
+
+
+        case "4":
+
+            hotel.lista_llegada()
+
+
+        case "5":
+
+            hotel.disponibles()
+
+
+        case "6":
+
+            hotel.ocupadas()
+
+
+        case "7":
+
+            print("Saliendo del sistema")
+            break
+
+
+        case _:
+
+            print("Opcion invalida")
+
